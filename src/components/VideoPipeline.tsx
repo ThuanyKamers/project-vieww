@@ -121,7 +121,7 @@ function buildTransportTimeline(root: HTMLElement): gsap.core.Timeline {
   return tl
 }
 
-export default function VideoPipeline() {
+export default function VideoPipeline({ number }: { number: string }) {
   const sectionRef = useRef<HTMLElement>(null)
   const timelines = useRef<gsap.core.Timeline[]>([])
   const inView = useRef(false)
@@ -137,7 +137,7 @@ export default function VideoPipeline() {
       // Packets flow along each link, a few at a time, forever.
       const flow = gsap.timeline({ paused: true })
       for (const link of LINKS) {
-        const dots = section.querySelectorAll<SVGCircleElement>(`.packet[data-link="${link.id}"]`)
+        const dots = section.querySelectorAll<SVGGElement>(`.packet[data-link="${link.id}"]`)
         gsap.set(dots, { autoAlpha: 0 })
         dots.forEach((dot, i) => {
           const start = (i * link.duration) / PACKETS_PER_LINK
@@ -170,6 +170,10 @@ export default function VideoPipeline() {
       })
     }, section)
 
+    // This section loads lazily: once it has its real height, the scroll
+    // positions of everything below it need to be measured again.
+    ScrollTrigger.refresh()
+
     return () => {
       ctx.revert()
       timelines.current = []
@@ -190,13 +194,16 @@ export default function VideoPipeline() {
       className={`pipeline${reducedMotion ? ' is-static' : ''}`}
       aria-labelledby="pipeline-title"
     >
+      <span className="kit-number" aria-hidden="true">
+        {number}
+      </span>
       <div className="pipeline-inner">
         <div className="pipeline-head">
           <div>
-            <p className="eyebrow">REST & network models</p>
-            <h2 id="pipeline-title">From camera to browser</h2>
+            <p className="eyebrow">REST &amp; network models</p>
+            <h2 id="pipeline-title">From Camera to Browser</h2>
           </div>
-          {!reducedMotion && (
+          {reducedMotion ? null : (
             <button type="button" className="pipeline-pause" aria-pressed={paused} onClick={togglePause}>
               {paused ? '▶ Play' : '❚❚ Pause'}
             </button>
@@ -257,7 +264,9 @@ export default function VideoPipeline() {
 
           {LINKS.flatMap((link) =>
             Array.from({ length: PACKETS_PER_LINK }, (_, i) => (
-              <circle key={`${link.id}-${i}`} className={`packet packet-${link.kind}`} data-link={link.id} r="7" />
+              <g key={`${link.id}-${i}`} className={`packet packet-${link.kind}`} data-link={link.id}>
+                <circle r="7" />
+              </g>
             )),
           )}
         </svg>
@@ -271,7 +280,7 @@ export default function VideoPipeline() {
           </li>
         </ul>
 
-        <h3 className="pipeline-subtitle">One packet gets lost. What happens?</h3>
+        <h3 className="pipeline-subtitle">One Packet Gets Lost. What Happens?</h3>
         <svg className="transport-diagram" viewBox="0 0 900 250" role="img" aria-labelledby="tp-title tp-desc">
           <title id="tp-title">TCP versus UDP</title>
           <desc id="tp-desc">

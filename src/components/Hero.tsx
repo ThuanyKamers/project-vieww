@@ -54,7 +54,7 @@ export default function Hero() {
 
       <div className="hero-content">
         <p className="eyebrow">Frontend Developer</p>
-        <h1>Thuany Kamers</h1>
+        <h1 translate="no">Thuany Kamers</h1>
         <p className="hero-role">Animation · UX · Video</p>
         <p className="hero-since">Building for the web since I was 11.</p>
       </div>
