@@ -56,6 +56,7 @@ export default function Hero() {
         <p className="eyebrow">Frontend Developer</p>
         <h1>Thuany Kamers</h1>
         <p className="hero-role">Animation · UX · Video</p>
+        <p className="hero-since">Building for the web since I was 11.</p>
       </div>
     </header>
   )

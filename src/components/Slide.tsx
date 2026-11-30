@@ -125,6 +125,16 @@ export default function Slide({ slide, index }: { slide: SlideData; index: numbe
               </div>
             ))}
           </dl>
+          {slide.tags && (
+            <>
+              <p className="slide-tags-title">Self-taught tools</p>
+              <ul className="slide-tags">
+                {slide.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            </>
+          )}
           {slide.link && (
             <a className="button" href={slide.link.href} target="_blank" rel="noreferrer">
               {slide.link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
