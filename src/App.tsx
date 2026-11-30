@@ -1,16 +1,28 @@
+import { Fragment } from 'react'
+import Hero from './components/Hero'
 import JourneySection from './components/JourneySection'
-import RequirementsMap from './components/RequirementsMap'
+import Slide from './components/Slide'
+import VideoPipeline from './components/VideoPipeline'
+import AiStatement from './components/AiStatement'
+import Contact from './components/Contact'
+import { slides } from './data/slides'
 
 export default function App() {
   return (
-    <main>
-      <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Thuany Kamers</h1>
-        <p className="hero-role">Frontend Developer: animation, UX and video</p>
-        <p className="hero-note">This page is under construction.</p>
-      </section>
-      <RequirementsMap />
-      <JourneySection />
-    </main>
+    <>
+      <Hero />
+      <main>
+        <JourneySection />
+        {slides.map((slide, index) => (
+          <Fragment key={slide.id}>
+            <Slide slide={slide} index={index} />
+            {/* The network section comes right after "Git, PRs, CI/CD & docs". */}
+            {slide.id === 'git' && <VideoPipeline />}
+          </Fragment>
+        ))}
+        <AiStatement />
+        <Contact />
+      </main>
+    </>
   )
 }
