@@ -1,4 +1,5 @@
 import JourneySection from './components/JourneySection'
+import RequirementsMap from './components/RequirementsMap'
 
 export default function App() {
   return (
@@ -8,6 +9,7 @@ export default function App() {
         <p className="hero-role">Frontend Developer: animation, UX and video</p>
         <p className="hero-note">This page is under construction.</p>
       </section>
+      <RequirementsMap />
       <JourneySection />
     </main>
   )

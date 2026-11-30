@@ -11,11 +11,7 @@ export default function JourneySection() {
       <div className="section-inner journey-grid">
         <div>
           <p className="eyebrow">Demo · Three.js</p>
-          <h2 id="journey-title">From Florianópolis to the Cologne area</h2>
-          <p>
-            The places I have lived, drawn as arcs on a 3D globe. The land is a field of dots sampled from an open
-            world map, and the camera follows each arc as it is drawn.
-          </p>
+          <h2 id="journey-title">Where I've lived</h2>
           <ol className="journey-list">
             {journey.map((stop) => (
               <li key={stop.id}>
