@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { SlideData } from '../data/slides'
-import ToolIcon from './ToolIcon'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -98,13 +97,10 @@ export default function Slide({ slide, index, number }: Props) {
           </dl>
           {slide.tags ? (
             <>
-              <p className="slide-tags-title">Self-Taught Tools</p>
+              <p className="slide-tags-title">{slide.tagsTitle ?? 'Tools'}</p>
               <ul className="slide-tags" translate="no">
                 {slide.tags.map((tag) => (
-                  <li key={tag}>
-                    <ToolIcon name={tag} />
-                    {tag}
-                  </li>
+                  <li key={tag}>{tag}</li>
                 ))}
               </ul>
             </>
@@ -145,6 +141,26 @@ export default function Slide({ slide, index, number }: Props) {
           </div>
         ) : null}
       </div>
+
+      {slide.gallery ? (
+        <ul className="tool-gallery" aria-label="Tools I taught myself">
+          {slide.gallery.map((tool) => (
+            <li key={tool.file}>
+              <img
+                src={shotUrl(tool.file)}
+                alt={`${tool.name} interface`}
+                width={tool.width}
+                height={tool.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="tool-name" translate="no">
+                {tool.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   )
 }

@@ -1,20 +1,24 @@
-/** How I work with AI: said plainly, in one big statement. */
+const STEPS = ['Decide what to build', 'Write the requirements', 'Test', 'Secure', 'Document']
+
+/** How I work with AI: one line, the five things I own, one line of proof. */
 export default function AiStatement() {
   return (
     <section id="ai" className="statement" aria-labelledby="ai-title">
       <div className="statement-inner">
-        <p className="eyebrow">How I Work With AI</p>
-        <h2 id="ai-title" className="sr-only">
+        <h2 id="ai-title" className="eyebrow">
           How I Work With AI
         </h2>
         <p className="statement-text">
-          I build with AI coding tools, and I’m open about it. <span>I decide what to build</span>, write the
-          requirements, test the result, <span>keep it secure</span> and document it.
+          I build with AI. <span>I stay in charge.</span>
         </p>
+        <ol className="ai-steps">
+          {STEPS.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
         <p className="statement-detail">
-          On SecOps Desktop, every pull request runs CodeQL security scans and database permission tests before
-          anything goes live. On the Sistema Pet time-tracking prototype I reviewed most of the code myself. This page
-          was built with AI and shipped through pull requests.
+          This page was built with AI. On SecOps Desktop, every pull request runs CodeQL and database tests before it
+          goes live.
         </p>
       </div>
     </section>

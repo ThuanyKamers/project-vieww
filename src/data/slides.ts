@@ -32,6 +32,10 @@ export interface SlideData {
   shots?: Shot[]
   /** Short chips under the numbers (tools, names). */
   tags?: string[]
+  /** Heading shown above the chips. */
+  tagsTitle?: string
+  /** A full-width row of screenshots under the section, each with a name. */
+  gallery?: { name: string; file: string; width: number; height: number }[]
   link?: { label: string; href: string }
 }
 
@@ -124,7 +128,15 @@ export const slides: SlideData[] = [
       { value: '11', label: 'my age when I started making videos and websites, just for fun' },
       { value: '50K', label: 'YouTube subscribers by age 15' },
     ],
-    tags: ['XSplit', 'OBS Studio', 'DaVinci Resolve', 'Sony Vegas', 'Camtasia', 'Movie Maker', 'Photoshop', 'Mobile editing apps'],
+    gallery: [
+      { name: 'Movie Maker', file: 'tool-moviemaker.webp', width: 432, height: 230 },
+      { name: 'Sony Vegas', file: 'tool-vegas.webp', width: 386, height: 200 },
+      { name: 'Photoshop', file: 'tool-photoshop.webp', width: 724, height: 407 },
+      { name: 'OBS Studio', file: 'tool-obs.webp', width: 834, height: 469 },
+      { name: 'DaVinci Resolve', file: 'tool-davinci.webp', width: 810, height: 454 },
+    ],
+    tagsTitle: 'Also self-taught',
+    tags: ['XSplit', 'Camtasia', 'Mobile editing apps'],
     shots: [
       {
         file: 'youtube-stats.webp',
@@ -133,12 +145,6 @@ export const slides: SlideData[] = [
         maxWidth: 620,
         alt: 'My YouTube channel stats: joined December 2012, 48.8 thousand subscribers, 70 videos, 2,414,384 views',
         url: 'youtube.com/@AnnyPaladium',
-      },
-      {
-        file: 'youtube-channel.webp',
-        width: 1311,
-        height: 318,
-        alt: 'My YouTube channel header',
       },
     ],
   },

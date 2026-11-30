@@ -426,7 +426,7 @@ section[id] {
 .slide {
   min-height: 100vh;
   display: grid;
-  align-items: center;
+  align-content: center;
   overflow: hidden;
 }
 
@@ -520,9 +520,6 @@ section[id] {
 }
 
 .slide-tags li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -531,11 +528,48 @@ section[id] {
   font-weight: 600;
 }
 
-.tool-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: none;
-  color: var(--accent);
+/* A row of tool screenshots under the section, each labelled with its name. */
+.tool-gallery {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max);
+  margin: var(--sp-8) auto 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--sp-4);
+}
+
+.tool-gallery li {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: #0b0f0d;
+  box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.9);
+}
+
+.tool-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.tool-name {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: 999px;
+  background: rgb(7 16 11 / 0.88);
+  border: 1px solid var(--border-strong);
+  font-size: var(--fs-sm);
+  font-weight: 700;
 }
 
 /* Screenshots, set at a fixed 3D angle (no mouse tilt). */
@@ -842,14 +876,51 @@ section[id] {
 
 .statement-text {
   margin: 0;
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  font-size: var(--fs-3xl);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
 .statement-text span {
   color: var(--accent);
+}
+
+/* The five things I own, read left to right like a passing move. */
+.ai-steps {
+  margin: var(--sp-7) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.ai-steps li {
+  counter-increment: step;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.ai-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
 }
 
 .statement-detail {
