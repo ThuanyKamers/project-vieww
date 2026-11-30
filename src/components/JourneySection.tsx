@@ -5,12 +5,13 @@ import { journey } from '../data/journey'
 import type { JourneyGlobeHandle } from '../lib/globe'
 import { clamp01 } from '../lib/journeyTimeline'
 import { prefersReducedMotion } from '../lib/reducedMotion'
+import { loadJourneyGlobe } from '../lib/preload'
 
 gsap.registerPlugin(ScrollTrigger)
 
 // Three.js is large, so the globe is split into its own chunk and loaded
 // only when this section renders. The rest of the page stays fast.
-const JourneyGlobe = lazy(() => import('./JourneyGlobe'))
+const JourneyGlobe = lazy(loadJourneyGlobe)
 
 /**
  * A tall section with a sticky stage. While it scrolls past, GSAP turns the
@@ -52,7 +53,7 @@ export default function JourneySection() {
   return (
     <section className={`journey${reducedMotion ? ' is-static' : ''}`} aria-labelledby="journey-title">
       <h2 id="journey-title" className="sr-only">
-        Where I've lived
+        Where I’ve Lived
       </h2>
       {/* The full route for screen readers; the visual version is the globe. */}
       <ol className="sr-only">

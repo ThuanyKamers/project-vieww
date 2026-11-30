@@ -3,12 +3,12 @@ export default function AiStatement() {
   return (
     <section id="ai" className="statement" aria-labelledby="ai-title">
       <div className="statement-inner">
-        <p className="eyebrow">How I work with AI</p>
+        <p className="eyebrow">How I Work With AI</p>
         <h2 id="ai-title" className="sr-only">
-          How I work with AI
+          How I Work With AI
         </h2>
         <p className="statement-text">
-          I build with AI coding tools, and I'm open about it. <span>I decide what to build</span>, write the
+          I build with AI coding tools, and I’m open about it. <span>I decide what to build</span>, write the
           requirements, test the result, <span>keep it secure</span> and document it.
         </p>
         <p className="statement-detail">

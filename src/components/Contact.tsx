@@ -9,7 +9,7 @@ export default function Contact() {
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="contact-inner">
         <p className="eyebrow">Contact</p>
-        <h2 id="contact-title">Let's talk</h2>
+        <h2 id="contact-title">Let’s Talk</h2>
         <ul className="contact-list">
           {CONTACTS.map((contact) => {
             const external = contact.href.startsWith('http')
@@ -21,8 +21,10 @@ export default function Contact() {
                   {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
                 >
                   <span className="contact-label">{contact.label}</span>
-                  <span className="contact-value">{contact.value}</span>
-                  {external && <span className="sr-only"> (opens in a new tab)</span>}
+                  <span className="contact-value" translate="no">
+                    {contact.value}
+                  </span>
+                  {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
                 </a>
               </li>
             )
