@@ -1,3 +1,5 @@
+import JourneySection from './components/JourneySection'
+
 export default function App() {
   return (
     <main>
@@ -6,6 +8,7 @@ export default function App() {
         <p className="hero-role">Frontend Developer: animation, UX and video</p>
         <p className="hero-note">This page is under construction.</p>
       </section>
+      <JourneySection />
     </main>
   )
 }
