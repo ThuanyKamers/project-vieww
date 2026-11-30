@@ -116,6 +116,12 @@ a {
   color: var(--text-muted);
 }
 
+.hero-since {
+  margin: 0.75rem 0 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--accent);
+}
+
 /* ---------- Journey: football → planet ---------- */
 
 .journey-scroll {
@@ -325,6 +331,33 @@ a {
   margin-top: 0.5rem;
   font-size: clamp(0.95rem, 1.4vw, 1.15rem);
   color: var(--text-muted);
+}
+
+.slide-tags-title {
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.slide-tags {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.slide-tags li {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 600;
 }
 
 .button {

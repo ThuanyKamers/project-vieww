@@ -25,6 +25,8 @@ export interface SlideData {
   stats: Stat[]
   /** First shot is in front; a second one sits behind it in 3D. */
   shots?: Shot[]
+  /** Short chips under the numbers (tools, names). */
+  tags?: string[]
   link?: { label: string; href: string }
 }
 
@@ -102,27 +104,13 @@ export const slides: SlideData[] = [
   {
     id: 'video',
     eyebrow: 'Video in the frontend',
-    title: 'I grew up making videos',
+    title: 'I know video',
     stats: [
+      { value: '11', label: 'my age when I started making videos and websites, just for fun' },
       { value: '50K', label: 'YouTube subscribers by age 15' },
-      { value: '2.4M', label: 'YouTube channel views' },
-      { value: '34.6K', label: 'TikTok followers' },
     ],
-    shots: [
-      { file: 'youtube-channel.webp', alt: 'My YouTube channel header', url: 'youtube.com/@AnnyPaladium' },
-      { file: 'tiktok-profile.webp', alt: 'My TikTok profile: 34.6 thousand followers, 423.5 thousand likes' },
-    ],
-  },
-  {
-    id: 'dev-videos',
-    eyebrow: 'Video · today',
-    title: 'Now I film my tech journey',
-    stats: [
-      { value: '6,679', label: 'views on my top Instagram dev video' },
-      { value: '4,685', label: 'views on my top TikTok dev video' },
-      { value: '2,856', label: 'views on the Startup Weekend video' },
-    ],
-    shots: [{ file: 'dev-videos.webp', alt: 'Four of my tech videos with their view counts: 4,685, 2,314, 1,975 and 1,407' }],
+    tags: ['XSplit', 'OBS Studio', 'DaVinci Resolve', 'Sony Vegas', 'Camtasia', 'Movie Maker', 'Photoshop', 'Mobile editing apps'],
+    shots: [{ file: 'youtube-channel.webp', alt: 'My YouTube channel header', url: 'youtube.com/@AnnyPaladium' }],
   },
   {
     id: 'auth',
