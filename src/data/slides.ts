@@ -128,15 +128,18 @@ export const slides: SlideData[] = [
       { value: '11', label: 'my age when I started making videos and websites, just for fun' },
       { value: '50K', label: 'YouTube subscribers by age 15' },
     ],
+    // Ordered by relevance to live video: streaming first, then editing.
     gallery: [
-      { name: 'Movie Maker', file: 'tool-moviemaker.webp', width: 432, height: 230 },
+      { name: 'OBS Studio', file: 'tool-obs.webp', width: 834, height: 469 },
+      { name: 'XSplit', file: 'tool-xsplit.webp', width: 710, height: 631 },
+      { name: 'DaVinci Resolve', file: 'tool-davinci.webp', width: 810, height: 454 },
       { name: 'Sony Vegas', file: 'tool-vegas.webp', width: 386, height: 200 },
       { name: 'Photoshop', file: 'tool-photoshop.webp', width: 724, height: 407 },
-      { name: 'OBS Studio', file: 'tool-obs.webp', width: 834, height: 469 },
-      { name: 'DaVinci Resolve', file: 'tool-davinci.webp', width: 810, height: 454 },
+      { name: 'Camtasia', file: 'tool-camtasia.webp', width: 848, height: 504 },
+      { name: 'Movie Maker', file: 'tool-moviemaker.webp', width: 432, height: 230 },
     ],
     tagsTitle: 'Also self-taught',
-    tags: ['XSplit', 'Camtasia', 'Mobile editing apps'],
+    tags: ['Mobile editing apps'],
     shots: [
       {
         file: 'youtube-stats.webp',
