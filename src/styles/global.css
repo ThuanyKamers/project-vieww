@@ -63,3 +63,154 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding: clamp(4rem, 10vw, 7rem) 1.25rem;
+}
+
+.section-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.section h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.button-secondary {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid #3a4357;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button-secondary:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- Journey globe ---------- */
+
+.journey-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .journey-grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.journey-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stop;
+}
+
+.journey-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #232a38;
+  counter-increment: stop;
+}
+
+.journey-list li::before {
+  content: counter(stop);
+  min-width: 1.5rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-list li span:first-of-type {
+  flex: 1;
+}
+
+.journey-years {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.globe-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.globe-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.globe-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.globe-label {
+  position: absolute;
+  transform: translate(12px, -50%);
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #2a3142;
+  border-radius: 6px;
+  background: rgb(11 13 18 / 0.85);
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.globe-label[data-side='left'] {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+.globe-label.is-visible {
+  opacity: 1;
+}
+
+.globe-label small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.globe-replay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.globe-fallback {
+  color: var(--text-muted);
+}
