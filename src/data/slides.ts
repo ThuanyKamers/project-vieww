@@ -184,6 +184,7 @@ export const slides: SlideData[] = [
     title: 'English, Every Day',
     stats: [
       { value: 'C1', label: 'IELTS Academic 7.0' },
+      { value: '2018', label: 'taught English at a primary school' },
       { value: 'Daily', label: 'working language in international teams' },
     ],
     languages: [
@@ -192,21 +193,6 @@ export const slides: SlideData[] = [
       { name: 'Spanish', level: 'B1' },
       { name: 'German', level: 'Course planned for 2027' },
     ],
-    // Real pull request titles from the Verify It repository.
-    ticker: {
-      title: 'Pull requests I wrote, in English',
-      items: [
-        'Add architecture notes',
-        'Add a contributor guide',
-        'Translate the README to English',
-        'Prepare the repository for public review: README, roadmap, env example',
-        'Database schema (Postgres) + ER diagram, ready for a hosted DB',
-        'Add tests for the browser state store',
-        'Add tests for the login role and the document checklist',
-        'Let a seller publish one vehicle in several places at once',
-        'Seller account review + draft listings that publish only after approval',
-      ],
-    },
   },
   {
     id: 'bonus',

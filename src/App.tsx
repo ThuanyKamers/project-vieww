@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import Hero from './components/Hero'
-import JourneySection from './components/JourneySection'
+import LineupSection, { type LineupEntry } from './components/LineupSection'
 import Slide from './components/Slide'
 import AiStatement from './components/AiStatement'
 import Contact from './components/Contact'
@@ -22,6 +22,16 @@ const SECTIONS: Section[] = slides.flatMap((slide): Section[] =>
 /** Shirt-number style index for each section: 01, 02, … */
 const kitNumber = (index: number) => String(index + 1).padStart(2, '0')
 
+// The lineup: one player per section, wearing that section's number.
+// "How I Work With AI" comes after the numbered sections, so it wears 10.
+const LINEUP: LineupEntry[] = [
+  ...SECTIONS.map((section, index) => ({
+    id: section.kind === 'slide' ? section.slide.id : 'pipeline',
+    number: kitNumber(index),
+  })),
+  { id: 'ai', number: kitNumber(SECTIONS.length) },
+]
+
 export default function App() {
   useEffect(() => preloadHeavySections(), [])
   useEffect(() => startSmoothScroll(), [])
@@ -33,7 +43,7 @@ export default function App() {
       </a>
       <Hero />
       <main id="content">
-        <JourneySection />
+        <LineupSection entries={LINEUP} />
         {SECTIONS.map((section, index) =>
           section.kind === 'slide' ? (
             <Slide key={section.slide.id} slide={section.slide} index={index} number={kitNumber(index)} />

@@ -1,15 +1,13 @@
 /*
- * The two heaviest sections live in their own chunks. Keeping the import()
- * calls here means React.lazy and the idle-time preload share the same
+ * The heaviest section (Three.js) lives in its own chunk. Keeping the import()
+ * call here means React.lazy and the idle-time preload share the same
  * request: whichever runs first downloads the chunk, the other reuses it.
  */
-export const loadJourneyGlobe = () => import('../components/JourneyGlobe')
 export const loadVideoPipeline = () => import('../components/VideoPipeline')
 
-/** Warm both chunks once the browser is idle, so they're ready before the user scrolls to them. */
+/** Warm the chunk once the browser is idle, so they're ready before the user scrolls to them. */
 export function preloadHeavySections(): () => void {
   const run = () => {
-    void loadJourneyGlobe()
     void loadVideoPipeline()
   }
   if ('requestIdleCallback' in window) {

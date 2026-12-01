@@ -11,6 +11,8 @@ const COUNT_PATTERN = /^(\d+(?:[.,]\d+)?)(.*)$/
 
 /** Splits "34.6K" into 34.6 and "K" so the number can count up. */
 function parseCount(value: string): { number: number; decimals: number; suffix: string } | null {
+  // Years (like 2018) stay as they are: counting up to them would look odd.
+  if (/^(19|20)\d{2}$/.test(value)) return null
   const match = COUNT_PATTERN.exec(value)
   if (!match) return null
   const raw = match[1].replace(',', '')
