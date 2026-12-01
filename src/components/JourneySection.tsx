@@ -1,9 +1,11 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { journey } from '../data/journey'
 import type { JourneyGlobeHandle } from '../lib/globe'
-import { clamp01 } from '../lib/journeyTimeline'
+import { KICK_CONTACT, KICK_END, KICK_SPOT, MORPH_SPAN, clamp01 } from '../lib/journeyTimeline'
+import { applyKickerPose } from '../lib/kickerPose'
+import Kicker from './Kicker'
 import { prefersReducedMotion } from '../lib/reducedMotion'
 import { loadJourneyGlobe } from '../lib/preload'
 
@@ -14,37 +16,65 @@ gsap.registerPlugin(ScrollTrigger)
 const JourneyGlobe = lazy(loadJourneyGlobe)
 
 /**
- * A tall section with a sticky stage. While it scrolls past, GSAP turns the
- * scroll position into a 0 → 1 value that morphs the football into the
- * planet. Once the planet is complete, the journey plays by itself.
+ * When the section comes into view, the scene plays by itself: a player
+ * kicks the ball, the ball flies and morphs into the planet, then the
+ * journey plays. Scrolling back above the section resets it.
  */
 export default function JourneySection() {
   const [reducedMotion] = useState(prefersReducedMotion)
   const scrollRef = useRef<HTMLDivElement>(null)
   const globeRef = useRef<JourneyGlobeHandle | null>(null)
   const morphRef = useRef(reducedMotion ? 1 : 0)
+  const kickerRef = useRef<SVGSVGElement>(null)
   const [shownStop, setShownStop] = useState(reducedMotion ? journey.length - 1 : -1)
 
   useLayoutEffect(() => {
     const scroller = scrollRef.current
     if (reducedMotion || !scroller) return
 
+    const kicker = kickerRef.current
+    if (kicker) applyKickerPose(kicker, 0)
+
+    // The whole scene plays by itself once the section is on screen:
+    // kick → ball flies and becomes the planet → the journey (started by the globe).
     const state = { progress: 0 }
-    const tween = gsap.to(state, {
-      progress: 1,
-      ease: 'none',
-      // scrub: the tween follows the scrollbar (with 0.6 s of smoothing).
-      scrollTrigger: { trigger: scroller, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
-      onUpdate: () => {
-        // The first 60% of the scroll morphs ball → planet; the rest keeps the
-        // stage on screen while the journey plays by itself.
-        morphRef.current = clamp01(state.progress / 0.6)
-        globeRef.current?.setMorph(morphRef.current)
+    const apply = () => {
+      const p = state.progress
+      // 1. The player winds up and kicks; the ball leaves the foot at contact.
+      if (kicker) {
+        applyKickerPose(kicker, p / KICK_END)
+        kicker.style.opacity = String(1 - clamp01((p - KICK_END) / 0.08))
+      }
+      // 2. From contact, the ball flies, grows and becomes the planet.
+      morphRef.current = clamp01((p - KICK_CONTACT) / MORPH_SPAN)
+      globeRef.current?.setMorph(morphRef.current)
+    }
+
+    let play: gsap.core.Tween | null = null
+    const trigger = ScrollTrigger.create({
+      trigger: scroller,
+      start: 'top 40%',
+      onEnter: () => {
+        if (state.progress > 0) return
+        play = gsap.to(state, {
+          progress: KICK_CONTACT + MORPH_SPAN,
+          duration: 3.6,
+          delay: 0.3,
+          ease: 'none', // each part already has its own easing
+          onUpdate: apply,
+        })
+      },
+      // Scrolled back above the section: reset, so it plays again next time.
+      onLeaveBack: () => {
+        play?.kill()
+        state.progress = 0
+        apply()
       },
     })
+
     return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
+      play?.kill()
+      trigger.kill()
     }
   }, [reducedMotion])
 
@@ -65,7 +95,11 @@ export default function JourneySection() {
       </ol>
 
       <div ref={scrollRef} className="journey-scroll">
-        <div className="journey-stage">
+        <div
+          className="journey-stage"
+          style={{ '--kick-x': `${KICK_SPOT.x * 100}%`, '--kick-y': `${KICK_SPOT.y * 100}%` } as CSSProperties}
+        >
+          {reducedMotion ? null : <Kicker ref={kickerRef} />}
           <Suspense fallback={<div className="globe-wrap" aria-hidden="true" />}>
             <JourneyGlobe
               globeRef={globeRef}

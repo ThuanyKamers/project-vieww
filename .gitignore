@@ -5,3 +5,6 @@ dist
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Raw OBS recordings (the compressed clips live in public/shots)
+recordings/

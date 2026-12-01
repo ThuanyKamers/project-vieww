@@ -299,7 +299,7 @@ section[id] {
 
 .journey-scroll {
   position: relative;
-  height: 260vh; /* the scroll distance that drives the morph and holds the stage */
+  height: 100vh; /* the scene plays by itself, no scroll needed */
 }
 
 .journey-stage {
@@ -315,6 +315,58 @@ section[id] {
 
 .journey.is-static .journey-stage {
   position: relative;
+}
+
+/* The player: its kicking foot lands on --kick-x / --kick-y, where the 3D ball waits. */
+.kicker {
+  position: absolute;
+  height: 45vh;
+  aspect-ratio: 240 / 300;
+  /* foot contact point is at (190, 252) of the 240 × 300 drawing, minus the ball's radius */
+  left: calc(var(--kick-x) - 32vh);
+  top: calc(var(--kick-y) - 37.8vh);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.kicker-skin {
+  fill: #d9b99b;
+}
+
+.kicker-hair {
+  fill: #2b1d16;
+}
+
+.kicker-shirt {
+  fill: var(--accent);
+}
+
+.kicker-number {
+  fill: var(--accent-ink);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.kicker-shorts {
+  fill: #0f2a1b;
+}
+
+.kicker-sock {
+  fill: var(--text);
+}
+
+.kicker-boot {
+  fill: #111;
+}
+
+.kicker-shadow {
+  fill: rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 699px) {
+  .kicker {
+    display: none;
+  }
 }
 
 /* Full-screen, transparent canvas: the globe floats on the page, no box. */
@@ -595,10 +647,65 @@ section[id] {
   transform: rotateX(3deg) rotateY(8deg);
 }
 
-.shot img {
+/* The windows float: a slow drift up and down with a slight sway. It uses
+   the separate translate/rotate properties, so it adds to the 3D angle above
+   instead of replacing it, and the browser runs it on the GPU. */
+@media (prefers-reduced-motion: no-preference) {
+  .shot {
+    animation: shot-float 7s ease-in-out infinite alternate;
+  }
+
+  /* The second window floats out of step, so the two don't move as one block. */
+  .shot-1 {
+    animation-duration: 5.5s;
+    animation-delay: -2s;
+  }
+}
+
+@keyframes shot-float {
+  from {
+    translate: 0 6px;
+    rotate: z -0.4deg;
+  }
+  to {
+    translate: 0 -12px;
+    rotate: z 0.4deg;
+  }
+}
+
+.shot img,
+.shot video {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.shot-video {
+  position: relative;
+}
+
+.shot-video-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.shot-video:hover .shot-video-toggle,
+.shot-video-toggle:focus-visible,
+.shot-video-toggle[aria-pressed='true'] {
+  opacity: 1;
 }
 
 /* A second screenshot sits in front, lower and to the side. */
@@ -613,6 +720,20 @@ section[id] {
 .slide.is-flipped .shot-1 {
   right: auto;
   left: -2%;
+}
+
+/* A portrait shot (a phone-sized form) stays narrow and hangs off the edge,
+   so the main recording behind it stays visible. */
+.shot-1.is-tall {
+  width: 40%;
+  min-width: 220px;
+  right: -14%;
+  bottom: -10%;
+}
+
+.slide.is-flipped .shot-1.is-tall {
+  right: auto;
+  left: -14%;
 }
 
 .shot-bar {
@@ -1001,4 +1122,114 @@ section[id] {
   margin: var(--sp-8) auto 0;
   font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+/* Languages: one row per language, the level big on the right. */
+.languages {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+}
+
+.language {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.language-name {
+  font-size: 1.125rem;
+  color: var(--text-muted, var(--text));
+}
+
+.language-level {
+  font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  color: var(--accent);
+  text-align: right;
+}
+
+/* German has no level yet: a plain note, not a big green score. */
+.language:last-child .language-level {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* A row of real PR titles drifting sideways, like a stadium banner. */
+.ticker {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max);
+  margin: var(--sp-6) auto 0;
+  padding: 0 var(--sp-4);
+}
+
+.ticker-window {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 var(--sp-3) 0 0;
+  list-style: none;
+}
+
+.ticker-track li {
+  white-space: nowrap;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.ticker-track li::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: ticker 50s linear infinite;
+  }
+
+  .ticker-window:hover .ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Without motion: the titles simply wrap, and the copy is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-window {
+    flex-wrap: wrap;
+    mask-image: none;
+  }
+
+  .ticker-track {
+    flex-wrap: wrap;
+  }
+
+  .ticker-track[aria-hidden='true'] {
+    display: none;
+  }
 }
