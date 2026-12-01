@@ -6,6 +6,10 @@ It is designed to be shown on a shared screen during a video call.
 
 **Live:** https://thuanykamers.github.io/project-vieww/
 
+> **Note:** this repository is **temporarily public** so I can show the page in an interview.
+> The page is not listed in search engines. After the presentation, I will remove the brand names
+> mentioned here, as well as any images and videos that may not be used commercially.
+
 ## What's on the page
 
 | Section | What it shows |
