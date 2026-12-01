@@ -68,5 +68,6 @@ Every push to `main` runs `.github/workflows/deploy.yml`: install with `npm ci`,
 ## Credits
 
 - Land data: [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas)
-- Screenshots are of my own projects and my own channels.
+- Screenshots and screen recordings are of my own projects.
+- Football clip in the TCP vs UDP example: a free stock video from [Pexels](https://www.pexels.com/).
 - This is a personal page. It is not affiliated with or endorsed by any company.

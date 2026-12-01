@@ -1233,3 +1233,288 @@ section[id] {
     display: none;
   }
 }
+
+/* ---------- The pipeline in 3D ---------- */
+.pipeline-3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.2;
+  min-height: 320px;
+}
+
+.pipeline-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* the pitch fades out at the sides instead of ending in a hard edge */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* HTML labels laid over the canvas; the scene moves them every frame. */
+.p3-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p3-labels > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform;
+}
+
+.p3-node {
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(7 16 11 / 0.85);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.p3-link {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.p3-proto {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.p3-video {
+  color: var(--accent);
+}
+
+.p3-data {
+  color: var(--data);
+}
+
+.p3-lost {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(248 113 113 / 0.15);
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.p3-lost.is-visible {
+  opacity: 1;
+}
+
+@media (max-width: 699px) {
+  .pipeline-3d {
+    aspect-ratio: 1;
+  }
+
+  .p3-link span {
+    display: none; /* only the protocol names fit on a phone */
+  }
+}
+
+/* TCP vs UDP in 3D */
+.pipeline-3d.is-transport {
+  aspect-ratio: 2.6;
+}
+
+.p3-lane {
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.p3-caption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.p3-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.p3-waiting {
+  color: var(--data);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.p3-waiting.is-visible {
+  opacity: 1;
+}
+
+/* The same clip, played as UDP and as TCP would deliver it. */
+.glitch-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+}
+
+.glitch-clip {
+  margin: 0;
+}
+
+.glitch-clip .shot {
+  transform: none;
+  animation: none;
+}
+
+.glitch-clip figcaption {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+}
+
+.glitch-clip figcaption strong {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.glitch-note {
+  margin: var(--sp-2) 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 699px) {
+  .pipeline-3d.is-transport {
+    aspect-ratio: 1.3;
+  }
+}
+
+/* Step-by-step: five numbered buttons, the explanation, back / next. */
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sp-4);
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.steps-list {
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-button,
+.step-arrow {
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.step-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 6px;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-proto {
+  font-weight: 700;
+}
+
+.step-video[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+
+.step-data[aria-pressed='true'] {
+  border-color: var(--data);
+  background: rgb(251 191 36 / 0.12);
+}
+
+.step-frames[aria-pressed='true'] {
+  border-color: #7fa08a;
+  background: rgb(127 160 138 / 0.15);
+}
+
+.step-button[aria-pressed='true'] .step-number {
+  background: var(--text);
+  color: var(--accent-ink);
+}
+
+.step-route {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.step-text {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.step-nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.step-arrow {
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+.step-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.step-button:focus-visible,
+.step-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The 3D labels and the 2D diagram dim everything outside the current step. */
+.p3-labels > .is-dim,
+.pipeline-diagram .is-dim {
+  opacity: 0.18;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 999px) {
+  .pipeline-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-list {
+    flex-wrap: wrap;
+  }
+}
