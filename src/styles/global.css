@@ -299,7 +299,7 @@ section[id] {
 
 .journey-scroll {
   position: relative;
-  height: 260vh; /* the scroll distance that drives the morph and holds the stage */
+  height: 100vh; /* the scene plays by itself, no scroll needed */
 }
 
 .journey-stage {
@@ -315,6 +315,58 @@ section[id] {
 
 .journey.is-static .journey-stage {
   position: relative;
+}
+
+/* The player: its kicking foot lands on --kick-x / --kick-y, where the 3D ball waits. */
+.kicker {
+  position: absolute;
+  height: 45vh;
+  aspect-ratio: 240 / 300;
+  /* foot contact point is at (190, 252) of the 240 × 300 drawing, minus the ball's radius */
+  left: calc(var(--kick-x) - 32vh);
+  top: calc(var(--kick-y) - 37.8vh);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.kicker-skin {
+  fill: #d9b99b;
+}
+
+.kicker-hair {
+  fill: #2b1d16;
+}
+
+.kicker-shirt {
+  fill: var(--accent);
+}
+
+.kicker-number {
+  fill: var(--accent-ink);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.kicker-shorts {
+  fill: #0f2a1b;
+}
+
+.kicker-sock {
+  fill: var(--text);
+}
+
+.kicker-boot {
+  fill: #111;
+}
+
+.kicker-shadow {
+  fill: rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 699px) {
+  .kicker {
+    display: none;
+  }
 }
 
 /* Full-screen, transparent canvas: the globe floats on the page, no box. */
@@ -595,10 +647,65 @@ section[id] {
   transform: rotateX(3deg) rotateY(8deg);
 }
 
-.shot img {
+/* The windows float: a slow drift up and down with a slight sway. It uses
+   the separate translate/rotate properties, so it adds to the 3D angle above
+   instead of replacing it, and the browser runs it on the GPU. */
+@media (prefers-reduced-motion: no-preference) {
+  .shot {
+    animation: shot-float 7s ease-in-out infinite alternate;
+  }
+
+  /* The second window floats out of step, so the two don't move as one block. */
+  .shot-1 {
+    animation-duration: 5.5s;
+    animation-delay: -2s;
+  }
+}
+
+@keyframes shot-float {
+  from {
+    translate: 0 6px;
+    rotate: z -0.4deg;
+  }
+  to {
+    translate: 0 -12px;
+    rotate: z 0.4deg;
+  }
+}
+
+.shot img,
+.shot video {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.shot-video {
+  position: relative;
+}
+
+.shot-video-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.shot-video:hover .shot-video-toggle,
+.shot-video-toggle:focus-visible,
+.shot-video-toggle[aria-pressed='true'] {
+  opacity: 1;
 }
 
 /* A second screenshot sits in front, lower and to the side. */
@@ -613,6 +720,20 @@ section[id] {
 .slide.is-flipped .shot-1 {
   right: auto;
   left: -2%;
+}
+
+/* A portrait shot (a phone-sized form) stays narrow and hangs off the edge,
+   so the main recording behind it stays visible. */
+.shot-1.is-tall {
+  width: 40%;
+  min-width: 220px;
+  right: -14%;
+  bottom: -10%;
+}
+
+.slide.is-flipped .shot-1.is-tall {
+  right: auto;
+  left: -14%;
 }
 
 .shot-bar {
@@ -1001,4 +1122,399 @@ section[id] {
   margin: var(--sp-8) auto 0;
   font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+/* Languages: one row per language, the level big on the right. */
+.languages {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+}
+
+.language {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.language-name {
+  font-size: 1.125rem;
+  color: var(--text-muted, var(--text));
+}
+
+.language-level {
+  font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  color: var(--accent);
+  text-align: right;
+}
+
+/* German has no level yet: a plain note, not a big green score. */
+.language:last-child .language-level {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* A row of real PR titles drifting sideways, like a stadium banner. */
+.ticker {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max);
+  margin: var(--sp-6) auto 0;
+  padding: 0 var(--sp-4);
+}
+
+.ticker-window {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 var(--sp-3) 0 0;
+  list-style: none;
+}
+
+.ticker-track li {
+  white-space: nowrap;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.ticker-track li::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: ticker 50s linear infinite;
+  }
+
+  .ticker-window:hover .ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Without motion: the titles simply wrap, and the copy is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-window {
+    flex-wrap: wrap;
+    mask-image: none;
+  }
+
+  .ticker-track {
+    flex-wrap: wrap;
+  }
+
+  .ticker-track[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* ---------- The pipeline in 3D ---------- */
+.pipeline-3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.2;
+  min-height: 320px;
+}
+
+.pipeline-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* the pitch fades out at the sides instead of ending in a hard edge */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* HTML labels laid over the canvas; the scene moves them every frame. */
+.p3-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p3-labels > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform;
+}
+
+.p3-node {
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(7 16 11 / 0.85);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.p3-link {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.p3-proto {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.p3-video {
+  color: var(--accent);
+}
+
+.p3-data {
+  color: var(--data);
+}
+
+.p3-lost {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(248 113 113 / 0.15);
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.p3-lost.is-visible {
+  opacity: 1;
+}
+
+@media (max-width: 699px) {
+  .pipeline-3d {
+    aspect-ratio: 1;
+  }
+
+  .p3-link span {
+    display: none; /* only the protocol names fit on a phone */
+  }
+}
+
+/* TCP vs UDP in 3D */
+.pipeline-3d.is-transport {
+  aspect-ratio: 2.6;
+}
+
+.p3-lane {
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.p3-caption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.p3-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.p3-waiting {
+  color: var(--data);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.p3-waiting.is-visible {
+  opacity: 1;
+}
+
+/* The same clip, played as UDP and as TCP would deliver it. */
+.glitch-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+}
+
+.glitch-clip {
+  margin: 0;
+}
+
+.glitch-clip .shot {
+  transform: none;
+  animation: none;
+}
+
+.glitch-clip figcaption {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+}
+
+.glitch-clip figcaption strong {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.glitch-note {
+  margin: var(--sp-2) 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 699px) {
+  .pipeline-3d.is-transport {
+    aspect-ratio: 1.3;
+  }
+}
+
+/* Step-by-step: five numbered buttons, the explanation, back / next. */
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sp-4);
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.steps-list {
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-button,
+.step-arrow {
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.step-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 6px;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-proto {
+  font-weight: 700;
+}
+
+.step-video[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+
+.step-data[aria-pressed='true'] {
+  border-color: var(--data);
+  background: rgb(251 191 36 / 0.12);
+}
+
+.step-frames[aria-pressed='true'] {
+  border-color: #7fa08a;
+  background: rgb(127 160 138 / 0.15);
+}
+
+.step-button[aria-pressed='true'] .step-number {
+  background: var(--text);
+  color: var(--accent-ink);
+}
+
+.step-route {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.step-text {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.step-nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.step-arrow {
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+.step-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.step-button:focus-visible,
+.step-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The 3D labels and the 2D diagram dim everything outside the current step. */
+.p3-labels > .is-dim,
+.pipeline-diagram .is-dim {
+  opacity: 0.18;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 999px) {
+  .pipeline-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-list {
+    flex-wrap: wrap;
+  }
 }

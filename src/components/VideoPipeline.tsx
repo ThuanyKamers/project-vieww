@@ -3,6 +3,14 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { prefersReducedMotion } from '../lib/reducedMotion'
+import {
+  createPipelineScene,
+  createTransportScene,
+  hasWebGL,
+  type PipelineScene3D,
+  type Scene3D,
+} from '../lib/pipeline3d'
+import ShotVideo from './ShotVideo'
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin)
 
@@ -41,6 +49,26 @@ const NODES = [
 ]
 
 const PACKETS_PER_LINK = 3
+
+/** The pipeline, one hop at a time. Each step lights up one link. */
+const STEPS = [
+  { link: 'srt', from: 'Camera', to: 'Video server', proto: 'SRT', kind: 'video',
+    text: 'The camera sends live video to a server over SRT. SRT runs on UDP: it is fast, and only resends what can still arrive in time.' },
+  { link: 'webrtc', from: 'Video server', to: 'Your panel', proto: 'WebRTC', kind: 'video',
+    text: 'The server passes the video on to the browser over WebRTC, in under a second.' },
+  { link: 'frames', from: 'Video server', to: 'Analysis', proto: 'Frames', kind: 'frames',
+    text: 'At the same time, it hands single frames to an analysis service that looks at the images.' },
+  { link: 'grpc', from: 'Analysis', to: 'API', proto: 'gRPC', kind: 'data',
+    text: 'The analysis service sends its results to the API over gRPC: fast, typed calls between services.' },
+  { link: 'rest', from: 'API', to: 'Your panel', proto: 'REST', kind: 'data',
+    text: 'Your panel asks the API for the data over REST: JSON over HTTP. Video on top, data below.' },
+] as const
+
+const TRANSPORT_DESCRIPTION =
+  'TCP versus UDP. Packets 1 to 5 are sent and packet 3 is lost. With TCP, packet 3 is sent again and packets 4 and 5 wait for it, so nothing is lost but everything is late. With UDP, frame 3 is skipped and the rest arrives on time.'
+
+const PIPELINE_DESCRIPTION =
+  'Video goes from the camera over SRT to a video server, then over WebRTC to the panel in the browser. The video server passes frames to an analysis service, which talks to an API over gRPC. The panel reads the API over REST.'
 
 /* ---------- TCP vs UDP ---------- */
 
@@ -128,15 +156,35 @@ export default function VideoPipeline({ number }: { number: string }) {
   const pausedRef = useRef(false)
   const [paused, setPaused] = useState(false)
   const [reducedMotion] = useState(prefersReducedMotion)
+  // 3D when the browser can draw it and motion is welcome; otherwise the 2D diagram.
+  const [show3d] = useState(() => !prefersReducedMotion() && hasWebGL())
+  const stageRef = useRef<HTMLDivElement>(null)
+  const transportRef = useRef<HTMLDivElement>(null)
+  const scenesRef = useRef<Scene3D[]>([])
+  const pipelineSceneRef = useRef<PipelineScene3D | null>(null)
+  // -1 = the whole pipeline; 0–4 = one step lit up.
+  const [step, setStep] = useState(-1)
+
+  function goToStep(next: number) {
+    setStep(next)
+    pipelineSceneRef.current?.setStep(next >= 0 ? STEPS[next].link : null)
+  }
 
   useLayoutEffect(() => {
     const section = sectionRef.current
     if (!section || reducedMotion) return
 
+    if (show3d) {
+      const pipeline = stageRef.current ? createPipelineScene(stageRef.current) : null
+      const transport = transportRef.current ? createTransportScene(transportRef.current) : null
+      pipelineSceneRef.current = pipeline
+      scenesRef.current = [pipeline, transport].filter((scene): scene is Scene3D => scene !== null)
+    }
+
     const ctx = gsap.context(() => {
-      // Packets flow along each link, a few at a time, forever.
+      // 2D only: packets flow along each SVG link, a few at a time, forever.
       const flow = gsap.timeline({ paused: true })
-      for (const link of LINKS) {
+      for (const link of show3d ? [] : LINKS) {
         const dots = section.querySelectorAll<SVGGElement>(`.packet[data-link="${link.id}"]`)
         gsap.set(dots, { autoAlpha: 0 })
         dots.forEach((dot, i) => {
@@ -154,8 +202,8 @@ export default function VideoPipeline({ number }: { number: string }) {
         })
       }
       // The re-sent packet only appears once TCP notices the loss.
-      gsap.set(section.querySelector('.tp-resend'), { autoAlpha: 0 })
-      timelines.current = [flow, buildTransportTimeline(section)]
+      if (!show3d) gsap.set(section.querySelector('.tp-resend'), { autoAlpha: 0 })
+      timelines.current = show3d ? [] : [flow, buildTransportTimeline(section)]
 
       // Only animate while the section is on screen (and not paused).
       ScrollTrigger.create({
@@ -164,8 +212,7 @@ export default function VideoPipeline({ number }: { number: string }) {
         end: 'bottom 25%',
         onToggle: (self) => {
           inView.current = self.isActive
-          const play = self.isActive && !pausedRef.current
-          timelines.current.forEach((t) => (play ? t.play() : t.pause()))
+          setPlaying(self.isActive && !pausedRef.current)
         },
       })
     }, section)
@@ -177,14 +224,22 @@ export default function VideoPipeline({ number }: { number: string }) {
     return () => {
       ctx.revert()
       timelines.current = []
+      scenesRef.current.forEach((scene) => scene.destroy())
+      scenesRef.current = []
+      pipelineSceneRef.current = null
     }
-  }, [reducedMotion])
+  }, [reducedMotion, show3d])
+
+  function setPlaying(play: boolean) {
+    timelines.current.forEach((t) => (play ? t.play() : t.pause()))
+    scenesRef.current.forEach((scene) => scene.setPlaying(play))
+  }
 
   function togglePause() {
     const next = !pausedRef.current
     pausedRef.current = next
     setPaused(next)
-    timelines.current.forEach((t) => (next || !inView.current ? t.pause() : t.play()))
+    setPlaying(!next && inView.current)
   }
 
   return (
@@ -210,66 +265,116 @@ export default function VideoPipeline({ number }: { number: string }) {
           )}
         </div>
 
-        <svg className="pipeline-diagram" viewBox="0 0 1200 470" role="img" aria-labelledby="pl-title pl-desc">
-          <title id="pl-title">A simplified live video and data pipeline</title>
-          <desc id="pl-desc">
-            Video goes from the camera over SRT to a video server, then over WebRTC to the panel in the browser. The
-            video server passes frames to an analysis service, which talks to an API over gRPC. The panel reads the
-            API over REST.
-          </desc>
+        {show3d ? (
+          <div
+            ref={stageRef}
+            className="pipeline-3d"
+            role="img"
+            aria-label={`A simplified live video and data pipeline. ${PIPELINE_DESCRIPTION}`}
+          />
+        ) : (
+          <svg className="pipeline-diagram" viewBox="0 0 1200 470" role="img" aria-labelledby="pl-title pl-desc">
+            <title id="pl-title">A simplified live video and data pipeline</title>
+            <desc id="pl-desc">{PIPELINE_DESCRIPTION}</desc>
 
-          {LINKS.map((link) => (
-            <g key={link.id}>
-              <path id={`path-${link.id}`} d={link.d} className={`pl-link pl-link-${link.kind}`} />
-              {link.kind === 'frames' ? (
-                <text x={link.labelX} y={link.labelY - 10} textAnchor="middle" className="pl-note">
-                  {link.label}
-                </text>
-              ) : (
-                <>
-                  <text x={link.labelX} y={link.labelY - 20} textAnchor="middle" className={`pl-label pl-label-${link.kind}`}>
+            {LINKS.map((link) => (
+              <g key={link.id} className={step >= 0 && STEPS[step].link !== link.id ? 'is-dim' : undefined}>
+                <path id={`path-${link.id}`} d={link.d} className={`pl-link pl-link-${link.kind}`} />
+                {link.kind === 'frames' ? (
+                  <text x={link.labelX} y={link.labelY - 10} textAnchor="middle" className="pl-note">
                     {link.label}
                   </text>
-                  <text x={link.labelX} y={link.labelY + 36} textAnchor="middle" className="pl-note">
-                    {link.note}
-                  </text>
-                </>
-              )}
-            </g>
-          ))}
-
-          {NODES.map((node) => (
-            <g key={node.id} className="pl-node">
-              <rect x={node.x} y={node.y} width="160" height="80" rx="14" />
-              <text x={node.x + 80} y={node.y + 48} textAnchor="middle">
-                {node.title}
-              </text>
-            </g>
-          ))}
-
-          {/* The panel in the browser: live video on top, data below. */}
-          <g className="pl-node pl-panel">
-            <rect x="990" y="80" width="190" height="360" rx="16" />
-            <text x="1085" y="113" textAnchor="middle">
-              Your panel
-            </text>
-            <rect className="pl-screen" x="1008" y="128" width="154" height="92" rx="6" />
-            <path className="pl-play" d="M1076 158 L1100 174 L1076 190 Z" />
-            <circle className="pl-live" cx="1022" cy="142" r="5" />
-            <rect className="pl-bar" x="1015" y="380" width="24" height="40" rx="3" />
-            <rect className="pl-bar" x="1050" y="350" width="24" height="70" rx="3" />
-            <rect className="pl-bar" x="1085" y="365" width="24" height="55" rx="3" />
-            <rect className="pl-bar" x="1120" y="335" width="24" height="85" rx="3" />
-          </g>
-
-          {LINKS.flatMap((link) =>
-            Array.from({ length: PACKETS_PER_LINK }, (_, i) => (
-              <g key={`${link.id}-${i}`} className={`packet packet-${link.kind}`} data-link={link.id}>
-                <circle r="7" />
+                ) : (
+                  <>
+                    <text x={link.labelX} y={link.labelY - 20} textAnchor="middle" className={`pl-label pl-label-${link.kind}`}>
+                      {link.label}
+                    </text>
+                    <text x={link.labelX} y={link.labelY + 36} textAnchor="middle" className="pl-note">
+                      {link.note}
+                    </text>
+                  </>
+                )}
               </g>
-            )),
-          )}
-        </svg>
+            ))}
+
+            {NODES.map((node) => (
+              <g key={node.id} className="pl-node">
+                <rect x={node.x} y={node.y} width="160" height="80" rx="14" />
+                <text x={node.x + 80} y={node.y + 48} textAnchor="middle">
+                  {node.title}
+                </text>
+              </g>
+            ))}
+
+            {/* The panel in the browser: live video on top, data below. */}
+            <g className="pl-node pl-panel">
+              <rect x="990" y="80" width="190" height="360" rx="16" />
+              <text x="1085" y="113" textAnchor="middle">
+                Your panel
+              </text>
+              <rect className="pl-screen" x="1008" y="128" width="154" height="92" rx="6" />
+              <path className="pl-play" d="M1076 158 L1100 174 L1076 190 Z" />
+              <circle className="pl-live" cx="1022" cy="142" r="5" />
+              <rect className="pl-bar" x="1015" y="380" width="24" height="40" rx="3" />
+              <rect className="pl-bar" x="1050" y="350" width="24" height="70" rx="3" />
+              <rect className="pl-bar" x="1085" y="365" width="24" height="55" rx="3" />
+              <rect className="pl-bar" x="1120" y="335" width="24" height="85" rx="3" />
+            </g>
+
+            {LINKS.flatMap((link) =>
+              Array.from({ length: PACKETS_PER_LINK }, (_, i) => (
+                <g key={`${link.id}-${i}`} className={`packet packet-${link.kind}`} data-link={link.id}>
+                  <circle r="7" />
+                </g>
+              )),
+            )}
+          </svg>
+        )}
+
+        <div className="pipeline-steps">
+          <ol className="steps-list">
+            {STEPS.map((s, i) => (
+              <li key={s.link}>
+                <button
+                  type="button"
+                  className={`step-button step-${s.kind}`}
+                  aria-pressed={step === i}
+                  onClick={() => goToStep(step === i ? -1 : i)}
+                >
+                  <span className="step-number">{i + 1}</span>
+                  <span className="step-proto">{s.proto}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="step-detail" aria-live="polite">
+            {step >= 0 ? (
+              <>
+                <p className="step-route">
+                  Step {step + 1} of {STEPS.length} · {STEPS[step].from} → {STEPS[step].to}
+                </p>
+                <p className="step-text">{STEPS[step].text}</p>
+              </>
+            ) : (
+              <>
+                <p className="step-route">Five steps, from the camera to your browser</p>
+                <p className="step-text">Pick a step to follow one hop at a time.</p>
+              </>
+            )}
+          </div>
+          <div className="step-nav">
+            <button type="button" className="step-arrow" onClick={() => goToStep(Math.max(-1, step - 1))} disabled={step < 0}>
+              ← Back
+            </button>
+            <button
+              type="button"
+              className="step-arrow"
+              onClick={() => goToStep(step + 1 < STEPS.length ? step + 1 : -1)}
+            >
+              {step < 0 ? 'Start →' : step + 1 < STEPS.length ? 'Next →' : 'See it all'}
+            </button>
+          </div>
+        </div>
 
         <ul className="pipeline-legend" aria-hidden="true">
           <li>
@@ -281,53 +386,95 @@ export default function VideoPipeline({ number }: { number: string }) {
         </ul>
 
         <h3 className="pipeline-subtitle">One Packet Gets Lost. What Happens?</h3>
-        <svg className="transport-diagram" viewBox="0 0 900 250" role="img" aria-labelledby="tp-title tp-desc">
-          <title id="tp-title">TCP versus UDP</title>
-          <desc id="tp-desc">
-            Packets 1 to 5 are sent and packet 3 is lost. With TCP, packet 3 is sent again and packets 4 and 5 wait for
-            it, so nothing is lost but everything is late. With UDP, frame 3 is skipped and the rest arrives on time.
-          </desc>
-          {LANES.map((lane) => (
-            <g key={lane.id}>
-              <text x="10" y={lane.y + 10} className="tp-name">
-                {lane.name}
-              </text>
-              <line x1="110" y1={lane.y} x2="700" y2={lane.y} className="tp-track" />
-              {[0, 1, 2, 3, 4].map((j) => (
-                <g key={j} className="tp-packet" data-lane={lane.id}>
-                  <circle cx="110" cy={lane.y} r="13" className="tp-dot" />
-                  <text x="110" y={lane.y + 5} textAnchor="middle" className="tp-num">
-                    {j + 1}
-                  </text>
-                </g>
-              ))}
-              {[0, 1, 2, 3, 4].map((j) => (
-                <rect
-                  key={j}
-                  className="tp-slot"
-                  data-lane={lane.id}
-                  x={730 + j * 32}
-                  y={lane.y - 13}
-                  width="26"
-                  height="26"
-                  rx="5"
-                />
-              ))}
-              <text x="110" y={lane.y + 45} className="tp-caption">
-                {lane.caption}
+        {show3d ? (
+          <div
+            ref={transportRef}
+            className="pipeline-3d is-transport"
+            role="img"
+            aria-label={TRANSPORT_DESCRIPTION}
+          />
+        ) : (
+          <svg className="transport-diagram" viewBox="0 0 900 250" role="img" aria-labelledby="tp-title tp-desc">
+            <title id="tp-title">TCP versus UDP</title>
+            <desc id="tp-desc">
+              Packets 1 to 5 are sent and packet 3 is lost. With TCP, packet 3 is sent again and packets 4 and 5 wait for
+              it, so nothing is lost but everything is late. With UDP, frame 3 is skipped and the rest arrives on time.
+            </desc>
+            {LANES.map((lane) => (
+              <g key={lane.id}>
+                <text x="10" y={lane.y + 10} className="tp-name">
+                  {lane.name}
+                </text>
+                <line x1="110" y1={lane.y} x2="700" y2={lane.y} className="tp-track" />
+                {[0, 1, 2, 3, 4].map((j) => (
+                  <g key={j} className="tp-packet" data-lane={lane.id}>
+                    <circle cx="110" cy={lane.y} r="13" className="tp-dot" />
+                    <text x="110" y={lane.y + 5} textAnchor="middle" className="tp-num">
+                      {j + 1}
+                    </text>
+                  </g>
+                ))}
+                {[0, 1, 2, 3, 4].map((j) => (
+                  <rect
+                    key={j}
+                    className="tp-slot"
+                    data-lane={lane.id}
+                    x={730 + j * 32}
+                    y={lane.y - 13}
+                    width="26"
+                    height="26"
+                    rx="5"
+                  />
+                ))}
+                <text x="110" y={lane.y + 45} className="tp-caption">
+                  {lane.caption}
+                </text>
+              </g>
+            ))}
+            <g className="tp-resend">
+              <circle cx="110" cy="70" r="13" className="tp-dot tp-dot-resend" />
+              <text x="110" y="75" textAnchor="middle" className="tp-num">
+                3
               </text>
             </g>
-          ))}
-          <g className="tp-resend">
-            <circle cx="110" cy="70" r="13" className="tp-dot tp-dot-resend" />
-            <text x="110" y="75" textAnchor="middle" className="tp-num">
-              3
+            <text x="808" y="40" textAnchor="middle" className="tp-waiting">
+              waiting for 3…
             </text>
-          </g>
-          <text x="808" y="40" textAnchor="middle" className="tp-waiting">
-            waiting for 3…
-          </text>
-        </svg>
+          </svg>
+        )}
+
+        {/* What it looks like on screen: the same football clip, delivered both ways. */}
+        <div className="glitch-demo">
+          <figure className="glitch-clip">
+            <div className="shot">
+              <ShotVideo
+                src={`${import.meta.env.BASE_URL}shots/udp-glitch.mp4`}
+                poster={`${import.meta.env.BASE_URL}shots/udp-glitch-poster.webp`}
+                alt="Simulated UDP playback of a football match: the picture breaks into blocks for a moment, and the video keeps going on time"
+                width={640}
+                height={360}
+              />
+            </div>
+            <figcaption>
+              <strong className="p3-video">UDP</strong> A glitch, then it keeps going, on time.
+            </figcaption>
+          </figure>
+          <figure className="glitch-clip">
+            <div className="shot">
+              <ShotVideo
+                src={`${import.meta.env.BASE_URL}shots/tcp-buffer.mp4`}
+                poster={`${import.meta.env.BASE_URL}shots/tcp-buffer-poster.webp`}
+                alt="Simulated TCP playback of the same match: the video stops to buffer, then carries on 1.2 seconds behind live"
+                width={640}
+                height={360}
+              />
+            </div>
+            <figcaption>
+              <strong className="p3-data">TCP</strong> It stops, waits, and carries on late.
+            </figcaption>
+          </figure>
+        </div>
+        <p className="glitch-note">Simulated on a free football clip from Pexels.</p>
 
         <p className="pipeline-takeaway">
           Live video picks speed: <strong>SRT</strong> and <strong>WebRTC</strong> run over <strong>UDP</strong> and

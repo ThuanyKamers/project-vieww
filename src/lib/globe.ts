@@ -6,6 +6,8 @@ import landTopology from 'world-atlas/land-110m.json'
 import type { Stop } from '../data/journey'
 import {
   BALL_END,
+  KICK_MIN_WIDTH,
+  KICK_SPOT,
   LEG_DURATION,
   OUTRO,
   clamp01,
@@ -40,7 +42,7 @@ const RADIUS = 1
 const FAR = 5.2 // camera distance for the overview (globe ≈ 2/3 of the screen height)
 const NEAR = 3.9 // camera distance for short, local moves (the globe stays whole)
 const OVERVIEW = { lat: 12, lon: -22 } // final view: Brazil and Europe together
-const BALL_START_SCALE = 0.32
+const BALL_START_SCALE = 0.12 // small enough to sit at the player's foot
 const TUBE_SEGMENTS = 96
 const TUBE_RADIAL = 6
 const DOT_COUNT = 16000
@@ -437,9 +439,30 @@ export function createJourneyGlobe(
   let morph = reducedMotion ? 1 : 0 // 0 = small ball, 1 = planet (from scroll)
   let t = reducedMotion ? duration : -1 // journey clock in seconds, -1 = not started
 
+  // Where the ball waits to be kicked: the KICK_SPOT point of the screen,
+  // projected onto the z = 0 plane the globe lives on.
+  const ballStart = new THREE.Vector3()
+  const origin = new THREE.Vector3()
+  function updateBallStart() {
+    if (container.clientWidth < KICK_MIN_WIDTH) {
+      ballStart.set(0, 0, 0)
+      return
+    }
+    const view = camera.clone()
+    view.position.set(0, 0, FAR)
+    view.updateMatrixWorld()
+    const point = new THREE.Vector3(KICK_SPOT.x * 2 - 1, -(KICK_SPOT.y * 2 - 1), 0.5).unproject(view)
+    const direction = point.sub(view.position).normalize()
+    ballStart.copy(view.position).addScaledVector(direction, -view.position.z / direction.z)
+  }
+
   /** Puts everything where it belongs for the current morph and journey time. */
   function update() {
-    // 1. The ball grows, then keeps spinning until it lands on Florianópolis.
+    // 1. The ball flies from the player's foot to the centre in an arc,
+    //    growing, and keeps spinning until it lands on Florianópolis.
+    const flight = easeOutCubic(clamp01(morph / (BALL_END * 0.85)))
+    globe.position.lerpVectors(ballStart, origin, flight)
+    globe.position.y += Math.sin(Math.PI * flight) * 0.45
     globe.scale.setScalar(lerp(BALL_START_SCALE, 1, easeOutCubic(clamp01(morph / BALL_END))))
     const spin = easeInOutCubic(morph)
     globe.rotation.set(lerp(-0.5, startRotation.x, spin), startRotation.y - (1 - spin) * Math.PI * 4, 0)
@@ -537,6 +560,7 @@ export function createJourneyGlobe(
         ? Math.min(75, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(17.5)) / camera.aspect)))
         : 35
     camera.updateProjectionMatrix()
+    updateBallStart()
     render()
   }
 

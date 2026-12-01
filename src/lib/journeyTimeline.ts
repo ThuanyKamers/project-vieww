@@ -40,3 +40,17 @@ export function shownStopAt(t: number, stopCount: number): number {
   for (let i = 1; i < stopCount; i++) if (t >= legStart(i - 1)) shown = i
   return shown
 }
+
+/* ---------- The kick (before the morph) ---------- */
+
+/** Where the ball sits on screen before it is kicked, as fractions of the stage. */
+export const KICK_SPOT = { x: 0.3, y: 0.75 }
+/** Below this stage width there's no room for the player; the ball starts in the middle. */
+export const KICK_MIN_WIDTH = 700
+
+/** Scroll progress (0 → 1 of the section) at which the player's kick ends. */
+export const KICK_END = 0.2
+/** The foot touches the ball 75% of the way through the kick; the flight starts there. */
+export const KICK_CONTACT = KICK_END * 0.75
+/** Scroll distance the ball → planet morph takes, after contact. */
+export const MORPH_SPAN = 0.5

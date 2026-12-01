@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { SlideData } from '../data/slides'
+import ShotVideo from './ShotVideo'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -70,7 +71,8 @@ export default function Slide({ slide, index, number }: Props) {
 
   const titleId = `${slide.id}-title`
   const shots = slide.shots ?? []
-  const classes = ['slide', flipped ? 'is-flipped' : '', shots.length ? '' : 'is-text-only'].filter(Boolean).join(' ')
+  const hasMedia = shots.length > 0 || Boolean(slide.languages)
+  const classes = ['slide', flipped ? 'is-flipped' : '', hasMedia ? '' : 'is-text-only'].filter(Boolean).join(' ')
 
   return (
     <section ref={sectionRef} id={slide.id} className={classes} aria-labelledby={titleId}>
@@ -112,12 +114,23 @@ export default function Slide({ slide, index, number }: Props) {
           ) : null}
         </div>
 
+        {slide.languages ? (
+          <ul className="languages" aria-label="Languages">
+            {slide.languages.map((lang) => (
+              <li key={lang.name} className="language">
+                <span className="language-name">{lang.name}</span>
+                <span className="language-level">{lang.level}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
         {shots.length ? (
           <div className="slide-media">
             {shots.map((shot, i) => (
               <figure
                 key={shot.file}
-                className={`shot shot-${i}`}
+                className={`shot shot-${i}${shot.tall ? ' is-tall' : ''}`}
                 style={shot.maxWidth ? { maxWidth: shot.maxWidth } : undefined}
               >
                 {shot.url ? (
@@ -128,19 +141,48 @@ export default function Slide({ slide, index, number }: Props) {
                     </span>
                   </div>
                 ) : null}
-                <img
-                  src={shotUrl(shot.file)}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  loading="lazy"
-                  decoding="async"
-                />
+                {shot.video ? (
+                  <ShotVideo
+                    src={shotUrl(shot.video)}
+                    poster={shotUrl(shot.file)}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                  />
+                ) : (
+                  <img
+                    src={shotUrl(shot.file)}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
               </figure>
             ))}
           </div>
         ) : null}
       </div>
+
+      {slide.ticker ? (
+        <div className="ticker">
+          <p className="slide-tags-title">{slide.ticker.title}</p>
+          <div className="ticker-window">
+            {/* The list is drawn twice so the loop has no gap; screen readers get it once. */}
+            <ul className="ticker-track">
+              {slide.ticker.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <ul className="ticker-track" aria-hidden="true">
+              {slide.ticker.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
 
       {slide.gallery ? (
         <ul className="tool-gallery" aria-label="Tools I taught myself">

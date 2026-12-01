@@ -20,6 +20,10 @@ export interface Shot {
   maxWidth?: number
   /** Shown in the fake browser bar above the screenshot. */
   url?: string
+  /** Optional screen recording (in public/shots/) that plays instead; `file` is its poster. */
+  video?: string
+  /** A narrow, portrait shot: sits small at the edge so it doesn't cover the main one. */
+  tall?: boolean
 }
 
 export interface SlideData {
@@ -37,6 +41,10 @@ export interface SlideData {
   /** A full-width row of screenshots under the section, each with a name. */
   gallery?: { name: string; file: string; width: number; height: number }[]
   link?: { label: string; href: string }
+  /** Shown in place of screenshots: spoken languages and their level. */
+  languages?: { name: string; level: string }[]
+  /** A slowly scrolling row of real text, under the section. */
+  ticker?: { title: string; items: string[] }
 }
 
 export const slides: SlideData[] = [
@@ -50,10 +58,11 @@ export const slides: SlideData[] = [
     ],
     shots: [
       {
-        file: 'secops-landing.webp',
-        width: 1568,
-        height: 782,
-        alt: 'SecOps Desktop home page with an animated dotted globe and a live alert feed',
+        file: 'secops-landing-poster.webp',
+        video: 'secops-landing.mp4',
+        width: 1280,
+        height: 638,
+        alt: 'Screen recording of the SecOps Desktop home page: an animated dotted globe, a live alert feed and workstation cards reacting to the mouse',
         url: 'thuanykamers.github.io/secops-desktop',
       },
     ],
@@ -69,10 +78,11 @@ export const slides: SlideData[] = [
     ],
     shots: [
       {
-        file: 'secops-desktop.webp',
-        width: 1568,
-        height: 736,
-        alt: 'SecOps Desktop: a simulated Windows desktop with the Training Hub window open',
+        file: 'secops-desktop-poster.webp',
+        video: 'secops-desktop.mp4',
+        width: 1280,
+        height: 638,
+        alt: 'Screen recording of SecOps Desktop, sped up: opening, moving and switching between app windows (Training Hub, a SIEM, a firewall, a feedback form) on a simulated workstation',
         url: 'thuanykamers.github.io/secops-desktop',
       },
     ],
@@ -89,15 +99,13 @@ export const slides: SlideData[] = [
     ],
     shots: [
       {
-        file: 'verify-it-survey.webp',
-        width: 840,
-        height: 446,
-        alt: 'Verify It: charts with the Startup Weekend survey results',
+        file: 'verify-it-survey-poster.webp',
+        video: 'verify-it-survey.mp4',
+        width: 1280,
+        height: 880,
+        alt: 'Screen recording scrolling the Verify It "How it works" page: the steps, the problem in numbers and the Startup Weekend survey charts',
         url: 'thuanykamers.github.io/verify-it',
       },
-      { file: 'verify-it-app.webp',
-        width: 1568,
-        height: 736, alt: 'Verify It: the form to list a vehicle' },
     ],
     link: { label: 'Open Verify It', href: 'https://thuanykamers.github.io/verify-it/' },
   },
@@ -111,10 +119,11 @@ export const slides: SlideData[] = [
     ],
     shots: [
       {
-        file: 'github-prs.webp',
-        width: 1040,
-        height: 646,
-        alt: 'GitHub: the list of merged pull requests in the Verify It repository',
+        file: 'github-prs-poster.webp',
+        video: 'github-prs.mp4',
+        width: 1280,
+        height: 1064,
+        alt: 'Screen recording scrolling through the 46 merged pull requests in the Verify It repository on GitHub',
         url: 'github.com/ThuanyKamers/verify-it/pulls',
       },
     ],
@@ -147,22 +156,25 @@ export const slides: SlideData[] = [
     title: 'Sign-In, Built by Hand',
     stats: [
       { value: 'OAuth', label: 'GitHub sign-in on SecOps Desktop: the standard Auth0 is built on' },
-      { value: 'Roles', label: 'buyer and seller accounts in Verify It; 2FA in Sistema Pet' },
+      { value: 'Roles', label: 'buyer and seller accounts and a 2FA demo in Verify It; 2FA in Sistema Pet' },
       { value: 'RLS', label: 'database rules: players only touch their own data' },
     ],
     shots: [
       {
-        file: 'secops-auth.webp',
-        width: 771,
-        height: 637,
-        alt: 'SecOps Desktop sign-in: GitHub, email link or guest',
+        file: 'secops-auth-poster.webp',
+        video: 'secops-auth.mp4',
+        width: 1280,
+        height: 638,
+        alt: 'Screen recording of the SecOps Desktop lock screen: signing in with GitHub, then the desktop opens',
         url: 'thuanykamers.github.io/secops-desktop',
       },
       {
-        file: 'verify-it-login.webp',
-        width: 425,
-        height: 658,
-        alt: 'Verify It sign-in, with separate buyer and seller accounts',
+        file: 'verify-it-signup-poster.webp',
+        video: 'verify-it-signup.mp4',
+        width: 440,
+        height: 800,
+        tall: true,
+        alt: 'Screen recording of creating a Verify It account: choosing buyer, filling in the form and ticking the 2FA option (a demo where any 6-digit code works)',
       },
     ],
   },
@@ -174,6 +186,27 @@ export const slides: SlideData[] = [
       { value: 'C1', label: 'IELTS Academic 7.0' },
       { value: 'Daily', label: 'working language in international teams' },
     ],
+    languages: [
+      { name: 'Portuguese', level: 'Native' },
+      { name: 'English', level: 'C1' },
+      { name: 'Spanish', level: 'B1' },
+      { name: 'German', level: 'Course planned for 2027' },
+    ],
+    // Real pull request titles from the Verify It repository.
+    ticker: {
+      title: 'Pull requests I wrote, in English',
+      items: [
+        'Add architecture notes',
+        'Add a contributor guide',
+        'Translate the README to English',
+        'Prepare the repository for public review: README, roadmap, env example',
+        'Database schema (Postgres) + ER diagram, ready for a hosted DB',
+        'Add tests for the browser state store',
+        'Add tests for the login role and the document checklist',
+        'Let a seller publish one vehicle in several places at once',
+        'Seller account review + draft listings that publish only after approval',
+      ],
+    },
   },
   {
     id: 'bonus',
